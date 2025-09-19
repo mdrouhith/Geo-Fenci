@@ -18,4 +18,5 @@ urlpatterns = [
     # Protected endpoints
     path('profile/', views.StudentProfileView.as_view(), name='profile'),
     path('dashboard/', views.dashboard_data, name='dashboard'),
+    path('change-password/', views.change_password, name='change_password'),
 ]

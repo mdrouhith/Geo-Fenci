@@ -237,6 +237,59 @@ def logout_view(request):
         }, status=status.HTTP_400_BAD_REQUEST)
 
 
+@api_view(['POST'])
+@permission_classes([permissions.IsAuthenticated])
+def change_password(request):
+    """Handle secure password change for authenticated students"""
+    try:
+        current_password = request.data.get('current_password')
+        new_password = request.data.get('new_password')
+        confirm_password = request.data.get('confirm_password')
+        
+        # Validate required fields
+        if not all([current_password, new_password, confirm_password]):
+            return Response({
+                'error': 'All fields are required.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Verify current password
+        if not request.user.check_password(current_password):
+            return Response({
+                'error': 'Current password is incorrect.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Validate new password matches confirmation
+        if new_password != confirm_password:
+            return Response({
+                'error': 'New password and confirmation do not match.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Validate password strength
+        if len(new_password) < 8:
+            return Response({
+                'error': 'Password must be at least 8 characters long.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Check if new password is different from current
+        if request.user.check_password(new_password):
+            return Response({
+                'error': 'New password must be different from current password.'
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        # Update password
+        request.user.set_password(new_password)
+        request.user.save()
+        
+        return Response({
+            'message': 'Password changed successfully.'
+        }, status=status.HTTP_200_OK)
+        
+    except Exception as e:
+        return Response({
+            'error': 'An error occurred while changing password.'
+        }, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+
 @api_view(['GET'])
 @permission_classes([permissions.IsAuthenticated])
 def dashboard_data(request):
