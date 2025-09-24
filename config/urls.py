@@ -16,21 +16,31 @@ Including another URLconf
 """
 
 from django.contrib import admin
-from django.urls import include, path
-from rest_framework import routers
-from rest_framework_simplejwt.views import TokenRefreshView, TokenObtainPairView
-from attendance import views as attendance_views
-
-router = routers.DefaultRouter()
-router.register(r'zones', attendance_views.GeofenceZoneViewSet)
-router.register(r'events', attendance_views.GeofenceEventViewSet, basename='events')
-router.register(r'attendance/sessions', attendance_views.AttendanceSessionViewSet, basename='attendancesession')
+from django.urls import path, include
+from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+# from rest_framework import routers  # not used
+from students import urls as student_urls
+from students.views import VerifyBarcodeView, StudentIDVerificationStatusView, EnhancedVerifyBarcodeView
+from attendance import urls as attendance_urls
+# Try to include optional apps only if available
+try:
+    from events import urls as events_urls
+    HAS_EVENTS = True
+except Exception:
+    HAS_EVENTS = False
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
-    path('api/', include(router.urls)),
-    path('api/students/', include('students.urls')),
-    path('api/events/submit/', attendance_views.GeofenceEventViewSet.as_view({'post': 'submit'}), name='event_submit'),
+    path('api/', include(student_urls)),
+    path('api/attendance/', include(attendance_urls)),
+    path('api/food/', include('food.urls')),  # food app endpoints
+    # Student ID barcode verification endpoints
+    path('api/verify-barcode/', VerifyBarcodeView.as_view(), name='verify-barcode'),
+    path('api/verification-status/', StudentIDVerificationStatusView.as_view(), name='verification-status'),
+    path('api/enhanced-verify-barcode/', EnhancedVerifyBarcodeView.as_view(), name='enhanced-verify-barcode'),
 ]
+# Conditionally include events routes if the app exists
+if HAS_EVENTS:
+    urlpatterns += [path('events/submit/', include(events_urls))]

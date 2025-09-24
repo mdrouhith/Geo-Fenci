@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # Local apps
     "attendance",
     "students",
+    "food",  # New app for food ordering
 ]
 
 MIDDLEWARE = [
@@ -137,6 +138,12 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": (
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "DEFAULT_THROTTLE_CLASSES": (
+        "rest_framework.throttling.ScopedRateThrottle",
+    ),
+    "DEFAULT_THROTTLE_RATES": {
+        "verify_barcode": "5/min",
+    },
 }
 
 # CORS (for development; tighten in production)
